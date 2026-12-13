@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Énigmes de Noël</title>
+<meta name="claude:search" content="Jeu d'énigmes de Noël façon jeu vidéo rétro en pixel art, à débloquer par QR code. Un adulte tape un code secret pour révéler l'énigme, puis le joueur a deux minutes pour trouver la réponse à 4 chiffres. Cadenas pixelisé, neige, sapins, boîte de dialogue RPG, écrans Game Over et Niveau réussi. Escape game familial, arcade 8-bit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--sky:#08261f;--sky2:#0f3d31;--ink:#f4f1e6;--dim:#8fc2ae;--gold:#ffd23f;--gold2:#c79a00;--red:#ff3b4a;--green:#3ddc84;--box:#06140f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky),var(--sky2) 70%,#14503f);color:var(--ink);font:26px/1.15 VT323,ui-monospace,monospace;overflow-x:clip;image-rendering:pixelated}
+.px{font-family:"Press Start 2P",ui-monospace,monospace;line-height:1.5}
+main{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:14px 16px 150px;text-align:center}
+p{margin:0 0 12px}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;padding:10px 12px;background:var(--box);border:4px solid var(--ink);box-shadow:4px 4px 0 #000;margin-bottom:18px}
+.hud span{display:flex;align-items:center;gap:8px}
+.coin{width:18px;height:18px;shape-rendering:crispEdges}
+.hud b{color:var(--gold);font-weight:400}
+</style>
+<main>
+<div class="hud px"><span>NIV. <b id="lvl">--</b></span><span>JOUEUR 1</span><span><svg class="coin" viewBox="0 0 6 6"><rect x="1" width="4" height="6" fill="#ffd23f"/><rect y="1" width="6" height="4" fill="#ffd23f"/><rect x="2" y="1" width="1" height="4" fill="#c79a00"/></svg>× <b id="coins">00</b></span></div>
+
+<style>
+.lock{width:min(46vw,190px);height:auto;display:block;margin:6px auto 14px;shape-rendering:crispEdges;filter:drop-shadow(6px 6px 0 #0008);animation:bob 1.6s steps(2) infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.shk{transition:transform .35s steps(3)}
+.open .shk{transform:translateY(-3px)}
+.open{animation:none}
+.shake{animation:sh .3s steps(4)}
+@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+h1{font-family:"Press Start 2P",monospace;font-weight:400;font-size:clamp(18px,5.6vw,28px);line-height:1.4;margin:4px 0 14px;text-shadow:4px 4px 0 #000}
+.blink{animation:bl 1s steps(1) infinite;color:var(--gold)}
+@keyframes bl{50%{opacity:0}}
+.dim{color:var(--dim)}
+</style>
+<svg class="lock" id="lock" viewBox="0 -3 16 21" aria-hidden="true">
+  <g class="shk" fill="#cfd6dc"><rect x="4" y="0" width="8" height="1"/><rect x="3" y="1" width="10" height="1"/><rect x="2" y="2" width="3" height="1"/><rect x="11" y="2" width="3" height="1"/><rect x="2" y="3" width="2" height="4"/><rect x="12" y="3" width="2" height="4"/><rect x="2" y="2" width="1" height="5" fill="#fff"/></g>
+  <rect x="0" y="7" width="16" height="11" fill="#ffd23f"/>
+  <rect x="0" y="7" width="16" height="2" fill="#ffe680"/>
+  <rect x="0" y="16" width="16" height="2" fill="#c79a00"/>
+  <rect x="2" y="10" width="1" height="3" fill="#fff"/>
+  <rect x="7" y="9" width="2" height="1" fill="#4a3600"/><rect x="6" y="10" width="4" height="2" fill="#4a3600"/><rect x="7" y="12" width="2" height="3" fill="#4a3600"/>
+  <rect x="12" y="9" width="2" height="1" fill="#3ddc84"/><rect x="11" y="10" width="2" height="1" fill="#3ddc84"/><rect x="13" y="10" width="1" height="1" fill="#ff3b4a"/><rect x="14" y="11" width="1" height="1" fill="#ff3b4a"/>
+</svg>
+
+<style>
+.dlg{position:relative;background:var(--box);border:4px solid var(--ink);box-shadow:inset 0 0 0 4px #000,6px 6px 0 #000;padding:18px 16px 16px;text-align:left;margin:0 0 14px}
+.dlg .who{position:absolute;top:-16px;left:12px;background:var(--red);color:#fff;font-size:10px;padding:6px 8px;border:3px solid var(--ink)}
+.field{display:block;font-size:10px;color:var(--gold);margin:6px 0 8px;text-align:left}
+input{width:100%;font-family:VT323,monospace;font-size:40px;padding:6px 12px;background:#000;border:4px solid var(--ink);text-align:center;letter-spacing:.3em;border-radius:0}
+input:focus{outline:4px solid var(--gold);outline-offset:0}
+.btn{display:block;width:100%;min-height:56px;margin-top:14px;font-family:"Press Start 2P",monospace;font-size:14px;background:var(--red);color:#fff;border:4px solid var(--ink);box-shadow:inset -4px -4px 0 #a3101d,inset 4px 4px 0 #ff8a93,6px 6px 0 #000;cursor:pointer;border-radius:0}
+.btn:active{transform:translate(4px,4px);box-shadow:inset -4px -4px 0 #a3101d,inset 4px 4px 0 #ff8a93,2px 2px 0 #000}
+.btn:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.btn.g{background:var(--green);color:#06140f;box-shadow:inset -4px -4px 0 #1f8f52,inset 4px 4px 0 #9ff0c4,6px 6px 0 #000}
+.err{color:var(--red);min-height:1.2em;margin-top:10px;font-size:26px}
+</style>
+
+<section data-v="none" hidden>
+  <h1>ÉNIGMES<br>DE NOËL</h1>
+  <p class="blink px" style="font-size:12px">SCANNE TON QR CODE</p>
+  <p class="dim">Il se trouve dans ton enveloppe.</p>
+</section>
+
+<section data-v="lock" hidden>
+  <h1>NIVEAU VERROUILLÉ</h1>
+  <div class="dlg"><span class="who px">GARDIEN</span>
+    <p>Halte, joueur ! Seul un adulte connaît le code secret.</p>
+    <p style="margin:0">Une fois l'énigme ouverte, tu auras <b style="color:var(--gold)">2 minutes</b>. Si tu quittes la page : GAME OVER.</p>
+  </div>
+  <form id="fcode" autocomplete="off">
+    <label for="code" class="field px">▶ CODE SECRET ADULTE</label>
+    <input id="code" type="password" autocapitalize="characters" spellcheck="false">
+    <button class="btn" id="bcode">DÉVERROUILLER</button>
+    <p class="err" id="ecode"></p>
+  </form>
+</section>
+
+<style>
+.timer{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.timer .t{font-family:"Press Start 2P",monospace;font-size:16px;min-width:5.2em;text-align:right}
+.segs{flex:1;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px;padding:4px;background:#000;border:4px solid var(--ink)}
+.segs i{height:16px;background:var(--green)}
+.segs.hot i{background:var(--red)}
+.segs i.off{background:#1d2b26}
+.q{font-size:30px;line-height:1.15;margin:0 0 12px;min-height:3.4em}
+.hint{font-size:26px;color:#1a1200;background:var(--gold);padding:6px 10px;margin:0;box-shadow:4px 4px 0 #000}
+</style>
+<section data-v="play" hidden>
+  <div class="timer"><div class="segs" id="segs"></div><span class="t" id="time">2:00</span></div>
+  <div class="dlg"><span class="who px">ÉNIGME</span><p class="q" id="q"></p><p class="hint" id="h"></p></div>
+  <form id="fans" autocomplete="off">
+    <label for="ans" class="field px">▶ TA RÉPONSE (4 CHIFFRES)</label>
+    <input id="ans" inputmode="numeric" maxlength="4" pattern="[0-9]*">
+    <button class="btn g">VALIDER</button>
+    <p class="err" id="eans"></p>
+  </form>
+</section>
+
+<section data-v="win" hidden>
+  <h1 style="color:var(--gold)">NIVEAU<br>RÉUSSI !</h1>
+  <div class="dlg"><span class="who px">BRAVO</span>
+    <p>La bonne réponse était <b id="good" style="color:var(--gold)"></b>.</p>
+    <p style="margin:0">Montre cet écran à l'adulte pour récupérer ta récompense. Joyeux Noël !</p>
+  </div>
+</section>
+
+<section data-v="out" hidden>
+  <h1 style="color:var(--red)">GAME OVER</h1>
+  <div class="dlg"><span class="who px">GARDIEN</span>
+    <p id="why"></p>
+    <p style="margin:0">Un adulte doit retaper le code secret pour relancer la partie.</p>
+  </div>
+  <p class="blink px" style="font-size:12px">CONTINUER ?</p>
+  <button class="btn" id="again">▶ REJOUER</button>
+</section>
+</main>
+
+<style>
+.ground{position:fixed;left:0;right:0;bottom:0;height:120px;z-index:1;pointer-events:none;shape-rendering:crispEdges;width:100%}
+.snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-8px;width:6px;height:6px;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+.drop{position:fixed;top:-20px;width:14px;height:14px;z-index:3;pointer-events:none;background:var(--gold);box-shadow:inset -3px -3px 0 var(--gold2);animation:drop steps(12) forwards}
+@keyframes drop{to{transform:translateY(110vh)}}
+</style>
+<div class="snow" id="snow"></div>
+<svg class="ground" viewBox="0 0 64 30" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <g fill="#0b5a3e"><path d="M6 6h2v2h2v4H8v2h4v4h-2v2h4v4H0v-4h4v-2H2v-4h4v-2H4V8h2z"/><path d="M52 4h2v2h2v4h-2v2h4v4h-2v2h4v4h-14v-4h4v-2h-2v-4h4v-2h-2V6h2z"/><path d="M30 10h2v2h2v4h-2v2h4v4h-10v-4h4v-2h-2v-4h2z"/></g>
+  <g fill="#ffd23f"><rect x="6" y="4" width="2" height="2"/><rect x="52" y="2" width="2" height="2"/><rect x="30" y="8" width="2" height="2"/></g>
+  <g fill="#ff3b4a"><rect x="4" y="15" width="1" height="1"/><rect x="9" y="19" width="1" height="1"/><rect x="55" y="13" width="1" height="1"/><rect x="50" y="18" width="1" height="1"/><rect x="32" y="19" width="1" height="1"/></g>
+  <rect x="0" y="24" width="64" height="6" fill="#eef6f2"/><rect x="0" y="24" width="64" height="1" fill="#fff"/>
+  <g fill="#cfe3da"><rect x="10" y="26" width="6" height="1"/><rect x="38" y="27" width="8" height="1"/></g>
+</svg>
+
+<script>
+{
+const D={"iter": 150000, "items": {"1": {"s": "PhPJVsbw5L47kqRAr1ZFDw==", "iv": "iVnz08bcyj+X1nrl", "c": "Jvp7fgqOKplgP0+MT+2ZvAPOnUflJmj5IcsDJJ49/SSj3bosOSam7/ocr8EWN2wbfMuw9SBXZJubKxeLvbzVb+NkcgZ3zm+gLZfI+y7g3xA7wUGfiRk/C9HFqUpfBLpigen4rfE+6TtUTU4sMRNVQpBwz8EQsXSBbpCcswV0+B7D8iw6sChvUTQc1ju0n+PjrogiYfpCJ/hqzqSF+2SxFf9mCaItKb8CIgzuK6WtkFgI3mG9z8nWN1D7FgFcszJplQMjwT8o7PXEgIIApR76AAzW"}, "2": {"s": "7L2DLlBEDJxcsGHCEnVVew==", "iv": "oC5sAckcT/BCKUUq", "c": "groDmXVSEGd75A6KxLqJB7ktkHlokz1RrY3cglNeLg6zw7z8MD3b40nZXNKh9apRMaVdv9NELywbKB0pRLnQwsUlyUmXRZL0AbJgO008AReGS/pxk8EJirE1GUHPPhYO+cBY/UxoO9kYZpbvTd96cBJtnJVaIgrx+D0/Ky7TojzGFwWM7lVtdMw5d+ud7Km7o0KFsYuKCkaLR9QwcOrKHaw="}, "3": {"s": "DiQFb2kpyNoAsonqlfOa7w==", "iv": "wLwa/aADMv+KN9Zc", "c": "7chnmc1PO/qfjWIBkpDEvyW/9Y7kF+75UOzQU0sSiUxiX34V5D0sVcIrMfWu6ANn+a/q9jyzj403Rfi63g6kp9wl0+izkM+bVzln8ostJ+yq+uUrxmRT6q5REcJsyGwCvgOQ1RqzdAmTKr6M4lE2snaDD0GiLhuPs8CI5wKpfoD3+Db2EjAxoqGmGzhVmpcClH+zfkKOCSVQSjjv8ltwAoyu7dR0WvN4mqbTdMfeqenLRsq1k6c9arMsRDemTL2vTTeSNXMazZ8PBN5iaySS8CrRDRtbRPz4wRb4wLO8xtILZA167BWV/asDqnI="}, "4": {"s": "li9WsxkKMRHKgxH7nOuE6A==", "iv": "9hWyyGlpYbIBB1T4", "c": "hhricFEq9+6X4rsNtt93rtWD11e+/ftVmPxScGnmTvp1XXIFQedMwD9qbNqpdEhDz0kXq6d0S8fzmCT6FFagUQAzzaZPTtmzEiD/4GbVquM6EzDzLFN3OUBaAkhwdctjpPo4Xag057WoQ5JvYuDFKvkqIMc6uzM5bOe7PqRYNbO4IT0uCE5m7wpibJC7mFOm9jpBW7AYTvAI9vVEIBeAwQKArG6xTOixFO9rWsLV/7vhC6xcCe0="}, "5": {"s": "9OTD1IV2samWxFuo7jXKtA==", "iv": "e6PyylZJIaRGDDpq", "c": "WYDb0VyudYYNxZzHnT2q46p85kurl89YnGNr+9+B7Ty8wLd0WaUMY0EvoAXGZmYnPtnvmfXhyiSrKG3aPrUJDqWfD30zPNwO7aGBOGpHpkCfJe2lKFfVvFPyD27nFzhOl7E1+sFnFyh4zTrTu4sMDOdnPvqeExTXPFus67JQYVFIs5uFBPZepJo1P2gPE41eIV7S0qDXSo/4WweEBenXZAGFA1z+/CdmIwPsBerBo21/3NIBbrH88JhQYykJkRlxNNmnKM2I0CHeMy4O"}, "6": {"s": "wGMzDmDJuDEbYrYJMlz13g==", "iv": "VA3fn3mlm+Fw8OEa", "c": "MbtXkE/+ko8gpPB/+3c0nUdevojW+jyz39oWtq3eRcAFJ0egafOsyKwimbzsS0saoystUQ0/JxtDv5/DhPrZvyMCIxi73s4BNOP/zItQh598mbJDFb/2p9HnAg1sADbSttqhlPWZj3cyZEfWo5GS/o4q6VGYIFbmN4YBOLPT2Ie7RVmGar9oQcVLhohODRRlSp22YSHpEEYprhOdLRjdsKGp"}, "7": {"s": "1iT1M9tb6iWw2OePjtsXbw==", "iv": "uTPiCpXEuW17oHH6", "c": "wUPX4Gl2MxC35EV5ULq9Gev3fSMGZtppNlCmiwVyXIo13wzJZpCnS2Py9tWFsqHBsXaXvLGkgTl5TxkFqIiOTBvZIM6HoUiZr+CSbcohu71/xvNn0aSbzqbc5e6MJlN5Sm1C+IjiW7Wa1GXWphFMQiw6kNmSibKOrXeic4WlbN+CXHscZtFEtNSODsSTNpVcd0bt+XxiKIDiH9TYygFo6OSYEQUfowUjZto4YKDhJC6PPzeTbQ=="}, "8": {"s": "CgRJXOrunJ8HKU1eiZRX0g==", "iv": "Xs6TWRwOr5uld9IV", "c": "4XJm1fTrplJw7cyCW/Nm++xnX/dRIiwwmuqzQNGEsakj8xTNfDV8uBJ6pW1EcPHAdDWcir1rNIBesXnys3/tsG+zrZmTIIKOl1k4d1R/UBvUkmY5OdThA+4Sot1FuJePIdFLHLrwedASQpEH1yYmUbbgvoLbbFQNY+d4H0kG1El60tNbecxUnStMFoV5xXsczH1IrvtteFCO2Zs1o0Bsj06SpvfdFE+V9RYNO0Pve2+Dy4NSSg1y/mceHi6/z0MqQDAoFwJOIW3fzA=="}, "9": {"s": "ZUEr/EUpzyvfEz6+2XkUpQ==", "iv": "xJodx1LLfhw4f2ql", "c": "WVwkZAsUZyARpSAXsEJoTYXk1hY9ksaqa4Gy9X5WI0KN+FPAIBF7CdGnQDZrN45Z5AVaxOgx7M6QWjrWCfBUFh0O6D+k5DeT9F91+B9mtY4zKLWasQblsmurJiseBcbqX38GMk8urk5399ZGqmy5qOyjVDj+Gn64qg72kFcvKRsRGF1ZWQAGIxu9XYvdRr+8EXsvF0DAZyBpwKNMnw=="}, "10": {"s": "qb/vPeYXhz7MsRUVG95wEg==", "iv": "8Jave/YoJF9t9DBR", "c": "QY1D4N4kdTARhm4TZ34mizePho8Ztf//pmEbxep09z8lHAE2g1uH4vmod/j97O7it2dVNedJoKs/PYOkV2kl1sZlap1pYpRdNhemcUP0icFVZaFMvt5nILifqviZ/hLJCFgvjyFhCuQNDDupdtZSkp+HsCQcPjGL/uj9V++qJKhfy7U8A+w2ua3/PsnCDLyPNQWwxltySYAmXYTrMFoLIlRp1P4E8VduYNFGfJDycqYhtciU1CEdZEY="}}};
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
+const DUR=120000,SEG=20;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let n=null,P=null,end=0,tick=null,active=false,typing=null,ac=null;
+
+$('segs').innerHTML='<i></i>'.repeat(SEG);
+if(!still)$('snow').innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}vw;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;width:${Math.random()<.5?4:6}px;height:${Math.random()<.5?4:6}px"></i>`).join('');
+
+function beep(notes,type){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    let t=ac.currentTime;
+    for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.9}
+  }catch(_){}
+}
+const sOk=()=>beep([[523,.1],[659,.1],[784,.1],[1047,.3]]);
+const sNo=()=>beep([[180,.18],[140,.25]],'sawtooth');
+const sOpen=()=>beep([[392,.08],[523,.08],[659,.14]]);
+const sOver=()=>beep([[392,.18],[330,.18],[262,.18],[196,.4]]);
+
+function show(v){
+  for(const s of document.querySelectorAll('[data-v]'))s.hidden=s.dataset.v!==v;
+  $('lock').classList.toggle('open',v==='win');
+  $('lock').style.display=v==='play'?'none':'block';
+}
+function route(){
+  const m=location.hash.match(/^#enigme-(\d+)$/);
+  n=m&&D.items[m[1]]?m[1]:null;
+  stop();
+  $('lvl').textContent=n?String(n).padStart(2,'0'):'--';
+  $('coins').textContent='00';
+  if(!n)return show('none');
+  $('code').value='';$('ecode').textContent='';
+  show('lock');
+}
+async function decrypt(code){
+  const it=D.items[n],enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(it.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},key,b64(it.c));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function stop(){active=false;clearInterval(tick);clearInterval(typing);P=null;$('q').textContent='';$('h').textContent='';}
+function fail(msg){stop();$('why').textContent=msg;show('out');sOver();}
+function draw(){
+  const left=Math.max(0,end-Date.now());
+  const s=Math.ceil(left/1000);
+  $('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const on=Math.ceil(left/DUR*SEG);
+  [...$('segs').children].forEach((el,i)=>el.classList.toggle('off',i>=on));
+  $('segs').classList.toggle('hot',left<30000);
+  if(left<=0)fail('Temps écoulé ! Le chrono a gagné cette manche.');
+}
+function type(el,txt){
+  if(still){el.textContent=txt;return}
+  let i=0;el.textContent='';
+  typing=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(typing)},18);
+}
+$('fcode').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const b=$('bcode');b.disabled=true;b.textContent='CHARGEMENT…';$('ecode').textContent='';
+  beep([[660,.05]]);
+  try{
+    P=await decrypt(norm($('code').value));
+    sOpen();
+    $('h').textContent='Indice : '+P.h;
+    $('ans').value='';$('eans').textContent='';
+    end=Date.now()+DUR;active=true;show('play');type($('q'),P.q);draw();tick=setInterval(draw,250);
+    setTimeout(()=>{try{$('ans').focus()}catch(_){}},50);
+  }catch(_){
+    sNo();
+    $('ecode').textContent='✖ Code incorrect.';
+    $('lock').classList.remove('shake');void $('lock').offsetWidth;$('lock').classList.add('shake');
+  }
+  b.disabled=false;b.textContent='DÉVERROUILLER';
+});
+$('fans').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!active||!P)return;
+  const v=$('ans').value.replace(/\D/g,'');
+  if(v===P.a){const a=P.a;stop();$('good').textContent=a;show('win');sOk();coins();}
+  else{sNo();$('eans').textContent='✖ Raté ! Réessaie.';$('ans').select();}
+});
+$('again').addEventListener('click',route);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)fail('Tu as quitté la page pendant l\'énigme. Pas de triche sur Internet !');});
+function coins(){
+  let k=0;const c=setInterval(()=>{k+=2;$('coins').textContent=String(Math.min(k,50)).padStart(2,'0');if(k>=50)clearInterval(c)},40);
+  if(still)return;
+  for(let i=0;i<50;i++){
+    const d=document.createElement('i');d.className='drop';
+    d.style.left=Math.random()*100+'vw';d.style.animationDuration=(1.8+Math.random()*2)+'s';d.style.animationDelay=Math.random()*1.2+'s';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),5500);
+  }
+}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
