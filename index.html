@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit}
 .hud b{color:var(--gold);font-weight:400}
 </style>
 <main>
-<div class="hud px"><span>NIV. <b id="lvl">--</b></span><span>JOUEUR 1</span><span><svg class="coin" viewBox="0 0 6 6"><rect x="1" width="4" height="6" fill="#ffd23f"/><rect y="1" width="6" height="4" fill="#ffd23f"/><rect x="2" y="1" width="1" height="4" fill="#c79a00"/></svg>× <b id="coins">00</b></span></div>
+<div class="hud px"><span>JOUEUR</span><span><b id="lvl" style="color:var(--ink)">???</b></span><span><svg class="coin" viewBox="0 0 6 6"><rect x="1" width="4" height="6" fill="#ffd23f"/><rect y="1" width="6" height="4" fill="#ffd23f"/><rect x="2" y="1" width="1" height="4" fill="#c79a00"/></svg>× <b id="coins">00</b></span></div>
 
 <style>
 .lock{width:min(46vw,190px);height:auto;display:block;margin:6px auto 14px;shape-rendering:crispEdges;filter:drop-shadow(6px 6px 0 #0008);animation:bob 1.6s steps(2) infinite}
@@ -74,11 +74,13 @@ input:focus{outline:4px solid var(--gold);outline-offset:0}
 <section data-v="lock" hidden>
   <h1>NIVEAU VERROUILLÉ</h1>
   <div class="dlg"><span class="who px">GARDIEN</span>
-    <p>Halte, joueur ! Seul un adulte connaît le code secret.</p>
-    <p style="margin:0">Une fois l'énigme ouverte, tu auras <b style="color:var(--gold)">2 minutes</b>. Si tu quittes la page : GAME OVER.</p>
+    <p>Halte, <b id="pname" style="color:var(--gold)"></b> ! Pour ouvrir ce niveau, tu as besoin d'un code connu d'une seule personne présente ce soir : une grande personne de la famille.</p>
+    <p style="margin:0">Pour savoir laquelle, résous d'abord cette énigme :</p>
   </div>
+  <div class="dlg"><span class="who px">QUI SUIS-JE ?</span><p class="hint" id="who" style="margin:0"></p></div>
+  <p class="dim" style="font-size:22px">Va la chercher : c'est elle qui tape le code. Ensuite, chrono de <b style="color:var(--gold)">2 minutes</b>. Si tu quittes la page : GAME OVER.</p>
   <form id="fcode" autocomplete="off">
-    <label for="code" class="field px">▶ CODE SECRET ADULTE</label>
+    <label for="code" class="field px">▶ CODE SECRET (TAPÉ PAR L'ADULTE)</label>
     <input id="code" type="password" autocapitalize="characters" spellcheck="false">
     <button class="btn" id="bcode">DÉVERROUILLER</button>
     <p class="err" id="ecode"></p>
@@ -109,9 +111,10 @@ input:focus{outline:4px solid var(--gold);outline-offset:0}
 <section data-v="win" hidden>
   <h1 style="color:var(--gold)">NIVEAU<br>RÉUSSI !</h1>
   <div class="dlg"><span class="who px">BRAVO</span>
-    <p>La bonne réponse était <b id="good" style="color:var(--gold)"></b>.</p>
-    <p style="margin:0">Montre cet écran à l'adulte pour récupérer ta récompense. Joyeux Noël !</p>
+    <p style="margin:0">La bonne réponse était <b id="good" style="color:var(--gold)"></b>. Ta récompense est cachée quelque part dans la maison…</p>
   </div>
+  <div class="dlg"><span class="who px">CARTE AU TRÉSOR</span><p class="hint" id="cache" style="margin:0"></p></div>
+  <p class="blink px" style="font-size:12px">À TOI DE JOUER !</p>
 </section>
 
 <section data-v="out" hidden>
@@ -144,46 +147,72 @@ input:focus{outline:4px solid var(--gold);outline-offset:0}
 
 <script>
 {
-const D={"iter": 150000, "items": {"1": {"s": "PhPJVsbw5L47kqRAr1ZFDw==", "iv": "iVnz08bcyj+X1nrl", "c": "Jvp7fgqOKplgP0+MT+2ZvAPOnUflJmj5IcsDJJ49/SSj3bosOSam7/ocr8EWN2wbfMuw9SBXZJubKxeLvbzVb+NkcgZ3zm+gLZfI+y7g3xA7wUGfiRk/C9HFqUpfBLpigen4rfE+6TtUTU4sMRNVQpBwz8EQsXSBbpCcswV0+B7D8iw6sChvUTQc1ju0n+PjrogiYfpCJ/hqzqSF+2SxFf9mCaItKb8CIgzuK6WtkFgI3mG9z8nWN1D7FgFcszJplQMjwT8o7PXEgIIApR76AAzW"}, "2": {"s": "7L2DLlBEDJxcsGHCEnVVew==", "iv": "oC5sAckcT/BCKUUq", "c": "groDmXVSEGd75A6KxLqJB7ktkHlokz1RrY3cglNeLg6zw7z8MD3b40nZXNKh9apRMaVdv9NELywbKB0pRLnQwsUlyUmXRZL0AbJgO008AReGS/pxk8EJirE1GUHPPhYO+cBY/UxoO9kYZpbvTd96cBJtnJVaIgrx+D0/Ky7TojzGFwWM7lVtdMw5d+ud7Km7o0KFsYuKCkaLR9QwcOrKHaw="}, "3": {"s": "DiQFb2kpyNoAsonqlfOa7w==", "iv": "wLwa/aADMv+KN9Zc", "c": "7chnmc1PO/qfjWIBkpDEvyW/9Y7kF+75UOzQU0sSiUxiX34V5D0sVcIrMfWu6ANn+a/q9jyzj403Rfi63g6kp9wl0+izkM+bVzln8ostJ+yq+uUrxmRT6q5REcJsyGwCvgOQ1RqzdAmTKr6M4lE2snaDD0GiLhuPs8CI5wKpfoD3+Db2EjAxoqGmGzhVmpcClH+zfkKOCSVQSjjv8ltwAoyu7dR0WvN4mqbTdMfeqenLRsq1k6c9arMsRDemTL2vTTeSNXMazZ8PBN5iaySS8CrRDRtbRPz4wRb4wLO8xtILZA167BWV/asDqnI="}, "4": {"s": "li9WsxkKMRHKgxH7nOuE6A==", "iv": "9hWyyGlpYbIBB1T4", "c": "hhricFEq9+6X4rsNtt93rtWD11e+/ftVmPxScGnmTvp1XXIFQedMwD9qbNqpdEhDz0kXq6d0S8fzmCT6FFagUQAzzaZPTtmzEiD/4GbVquM6EzDzLFN3OUBaAkhwdctjpPo4Xag057WoQ5JvYuDFKvkqIMc6uzM5bOe7PqRYNbO4IT0uCE5m7wpibJC7mFOm9jpBW7AYTvAI9vVEIBeAwQKArG6xTOixFO9rWsLV/7vhC6xcCe0="}, "5": {"s": "9OTD1IV2samWxFuo7jXKtA==", "iv": "e6PyylZJIaRGDDpq", "c": "WYDb0VyudYYNxZzHnT2q46p85kurl89YnGNr+9+B7Ty8wLd0WaUMY0EvoAXGZmYnPtnvmfXhyiSrKG3aPrUJDqWfD30zPNwO7aGBOGpHpkCfJe2lKFfVvFPyD27nFzhOl7E1+sFnFyh4zTrTu4sMDOdnPvqeExTXPFus67JQYVFIs5uFBPZepJo1P2gPE41eIV7S0qDXSo/4WweEBenXZAGFA1z+/CdmIwPsBerBo21/3NIBbrH88JhQYykJkRlxNNmnKM2I0CHeMy4O"}, "6": {"s": "wGMzDmDJuDEbYrYJMlz13g==", "iv": "VA3fn3mlm+Fw8OEa", "c": "MbtXkE/+ko8gpPB/+3c0nUdevojW+jyz39oWtq3eRcAFJ0egafOsyKwimbzsS0saoystUQ0/JxtDv5/DhPrZvyMCIxi73s4BNOP/zItQh598mbJDFb/2p9HnAg1sADbSttqhlPWZj3cyZEfWo5GS/o4q6VGYIFbmN4YBOLPT2Ie7RVmGar9oQcVLhohODRRlSp22YSHpEEYprhOdLRjdsKGp"}, "7": {"s": "1iT1M9tb6iWw2OePjtsXbw==", "iv": "uTPiCpXEuW17oHH6", "c": "wUPX4Gl2MxC35EV5ULq9Gev3fSMGZtppNlCmiwVyXIo13wzJZpCnS2Py9tWFsqHBsXaXvLGkgTl5TxkFqIiOTBvZIM6HoUiZr+CSbcohu71/xvNn0aSbzqbc5e6MJlN5Sm1C+IjiW7Wa1GXWphFMQiw6kNmSibKOrXeic4WlbN+CXHscZtFEtNSODsSTNpVcd0bt+XxiKIDiH9TYygFo6OSYEQUfowUjZto4YKDhJC6PPzeTbQ=="}, "8": {"s": "CgRJXOrunJ8HKU1eiZRX0g==", "iv": "Xs6TWRwOr5uld9IV", "c": "4XJm1fTrplJw7cyCW/Nm++xnX/dRIiwwmuqzQNGEsakj8xTNfDV8uBJ6pW1EcPHAdDWcir1rNIBesXnys3/tsG+zrZmTIIKOl1k4d1R/UBvUkmY5OdThA+4Sot1FuJePIdFLHLrwedASQpEH1yYmUbbgvoLbbFQNY+d4H0kG1El60tNbecxUnStMFoV5xXsczH1IrvtteFCO2Zs1o0Bsj06SpvfdFE+V9RYNO0Pve2+Dy4NSSg1y/mceHi6/z0MqQDAoFwJOIW3fzA=="}, "9": {"s": "ZUEr/EUpzyvfEz6+2XkUpQ==", "iv": "xJodx1LLfhw4f2ql", "c": "WVwkZAsUZyARpSAXsEJoTYXk1hY9ksaqa4Gy9X5WI0KN+FPAIBF7CdGnQDZrN45Z5AVaxOgx7M6QWjrWCfBUFh0O6D+k5DeT9F91+B9mtY4zKLWasQblsmurJiseBcbqX38GMk8urk5399ZGqmy5qOyjVDj+Gn64qg72kFcvKRsRGF1ZWQAGIxu9XYvdRr+8EXsvF0DAZyBpwKNMnw=="}, "10": {"s": "qb/vPeYXhz7MsRUVG95wEg==", "iv": "8Jave/YoJF9t9DBR", "c": "QY1D4N4kdTARhm4TZ34mizePho8Ztf//pmEbxep09z8lHAE2g1uH4vmod/j97O7it2dVNedJoKs/PYOkV2kl1sZlap1pYpRdNhemcUP0icFVZaFMvt5nILifqviZ/hLJCFgvjyFhCuQNDDupdtZSkp+HsCQcPjGL/uj9V++qJKhfy7U8A+w2ua3/PsnCDLyPNQWwxltySYAmXYTrMFoLIlRp1P4E8VduYNFGfJDycqYhtciU1CEdZEY="}}};
+const D={"iter": 150000, "kids": {"emma-hugo": {"n": "Emma & Hugo", "r": "Je chante dans une chorale, mais ce n'est pas au chœur que mon cœur bat le plus fort : il est jaune et bleu, et il rugit dans le Doubs depuis toujours. Autrefois, le patron, c'était moi. Qui suis-je ?", "s": "2Q+1SUF1mK89Wf6MMqf+0A==", "iv": "lOJnko8lw7sFiki5", "c": "RphOP0Lw8SocVkNqhhxChoEmyGHJrSG+hvho+O00eBBP964vYmVlGV7VGm1qvMKdodTzsIWezY6cPYTgmgj2yMxtfq9O99qRQitfFEuz+czcrEe8WO3Cg5LwqnuOr521lyv68t5nvFY6fd1Vkl07uycldwfubhH7HMRIBXZj/63TNeizH8cFdAGKaOjIJ3vgvC88ypbJYa04L4uYwKgazNtXRYWZK4YWkCoxhasfUsBq5jWLh6smZvrrjVO+snAY9Dh3orkihKeAZZJCuaGkx13IAT8F06XfdYIQ41eMRoIKYFSnLyPVz/JxF9qUX0bjm1IrSDmwvDCQdNU8tlK5C+e4IYKziP6ZAOIP0+jLSQCasRZ5y0AUHbgn53k9OhZmAesoyzMIYY6SikO5Qc37rWD6MyiC0BcUt8rKayX0eFwkRRjkWy6fXJjHTvYCxL8H7feIgfA/FZzpKIMZkUL7GeQHvLzmBvFr4ervf9Dzw6O8r9QWo17iO78="}, "emma": {"n": "Emma", "r": "Pendant des années, j'ai appris à lire, à écrire et à compter à des enfants qui n'étaient pas les miens. Ma fille, elle, compte aujourd'hui l'argent des autres dans une banque. Qui suis-je ?", "s": "S6Vygkvb9la9KFmhng12Zg==", "iv": "SG8vCm3G+iA/cKh4", "c": "2ZBW6pdu9wm3iTifinPN/n38PESbyuwNs/NcVX99ZYDXb01rVCG2jwaSZ1feqkvE5yohhup2Lp68S/KSEZ+ZxbhxwFDvE1KSvyu0xgy1S3GOG/Rq6HyjqCEEPLGFWy1GE27lr/Ka7L0z/kZzVpjiBBMMPcB4sBGDZqgAxXdV+51FFIqx2brnCtma3ogYBv0/nVG8fzTHV18eVl56+Z5uYSPmqIU+jNZUpl/6tuMUJCWxDiRQD3nOTq+Kg0hvEPlh1aq/v0yBPseGhtZhKSi7f9RVMa328u/Y0noyQJImbIOq6OKezg8WlZX3XO3KckJhA8AVKLXPi2ZEjWDr3JUTV1gwpUlpOH2MwVPy0JaZLw0t8u+gIioldqh6YjncfN175WYGyyr0xGiufIk5Qmyj5AEt2X4OBIUVP+SkT8w2lAarsiR7OSnPiJZ9n6BhavPMxnpRij6PNB1TGL8r6IiohYeVdH/QtwlI1haedQJZ1FfyV+PknlP41ZgrmccdWRO1Q9GEPvQozt4="}, "ninon": {"n": "Ninon", "r": "Je chante dans une chorale, mais je ne suis pas celui qui rêve de stades jaune et bleu. Ma vraie scène, c'est la cuisine : là-bas, ce sont mes casseroles qui font le spectacle. Qui suis-je ?", "s": "ePWl5jkwg/sYJIX8Ay14xw==", "iv": "+uLujbAjGTG/vKp5", "c": "dvMjlvHbn1qVqH8BP6EHOmDzEHpXhBqN3F5pdAmhhXLFCDjBEnLKSxzMdXB62doycQPw55HHlIvq260AsxQX2Zd3WFSlzWYAaowYg6NdKYyCDnhI0JWEQScYj67IrEpK6X8l54Ln6+4FBbukhLWkdsau3TwiklBngHaV+1Pv+jCMfyoM7shVVrS+maigcrOU+gsjUDUaP0gmm+8jnTdvbV+bKx2Wq3VMMLUS6l8+gvPtDZFgdCohNkOk/qSdr+zlrX2zZxBIx94DaE0RAvbmOjuvq7mIjPEOUQGkGUMLl0jqbiYUaVjK1DItTkTKwd72WCH9gJnAah+rbJERLE+nVMOZvardXkfClZS0emQIX7jxx5hnsvP64yRN/P01ZtY8Xl12fXHkolRed3V0Oa8P9o9U1bBEsPgSOygmrIe9eX9mVwPwnXjFtT1FqImuX1INwg=="}, "enki": {"n": "Enki", "r": "Je tisse des toiles sans être une araignée, et je frappe toute la soirée sans faire de mal à personne : sur scène avec mon groupe ou dans la rue en batucada, c'est moi qui donne le rythme. Qui est ce tonton ?", "s": "HZqxaZcZJLMOyVYRasVs7Q==", "iv": "bO+pNqOTiRIAVRJv", "c": "xXq8PzBT4weSsvb2PQK7q9ULVv4w7t4SObxEBzulc8dxPCVvAGAMys3BNSssS0dX+n/svmWY9nAtbA2GZoPs/jgcRtJkBFa1egJdmRmQrKLu/Db3hjrgA0GIkbE7fYE/6rpx4ehXkr6gjnKOJY3wkbG4aSdAUl66+iwOXWzlDIB0o10lvHpsqMuZNxG1LYfzFjl8B2ebx+3UV+QSAhyj5lnZbo/Uhb5eUXwqJmWbncE7IUClRbCZ9sAWRjzn6rauuPGiOAiSIWTnWLKdj7Ir9WFfLTfAcMeDBocBJNE9a0jhG7stbetr3Bo/hlwohfDpmEYRjitlUnDmkLzGk4i5Cv+1LS6G1Lgr6sIjP7Y6iHrRg4TLRvDuW3BZrC76SgTJ0zuRyJqADI3km6OBVzutYPOCySgZjfxg/9czjE6gBLtY"}, "rose": {"n": "Rose", "r": "Je suis la seule grande personne de ce soir à avoir vécu un vrai braquage, derrière mon guichet. Mon métier ? Veiller sur l'argent des autres. Qui suis-je ?", "s": "wNJxgdCcG3tLX7SZzUKSTg==", "iv": "wFvhYXPxMork8KzL", "c": "Lsw2E53gdr4gyIu2BwTi/RQXwmnzgLhPoHsIUxgJ0eAU+sJdSRui6ylPPiV6xUE6RlNZEeJyPeJieQtYSncMIJSrohjJUsHCHG5m0WVoQLJpT6aDcOBV4Fug6qoVVeEhdghAjuRoVyn4cQy4SbsMD23A1eJB/zzI3M6/qLD2ApYwO5ABxoeNrvk5t51bbtoCIMdtnGSS9ahzxpj1ZWPiFImokwC7UUYD4c5Gb8gT/XR4q2Yqw7P17hCDWbAG+QfULTv9b/3MWyS3s08b9YMv1o0Qo4zwf/drZcJIpWJmfDeXy866CgwCHUApU0QF3WBZ9AqePCpDzqK+yUXKHGr+ivCyir5im9DytXUOIgznwXoM/FWU7TpCWP17z6W6rKSn+0XCSaCH1pkU7SZgmv6iPKtTd6nMnb4sjzmb4EqbKz2ZtQKNMm7mn/Z6xqSPiWMO6fMYo1j1g2QS9AJqq40="}, "sacha": {"n": "Sacha", "r": "Mon métier : tendre la main à ceux que la vie bouscule. On dit que je suis la tata la plus compréhensive du monde, et l'été, chez moi, on fait des longueurs sans sortir du jardin. Qui suis-je ?", "s": "gNks8GJDp9ym5JElF3jzaQ==", "iv": "LMHPbh0Ig1tIqH/F", "c": "Q8MP7i8SOuofCd2ickZV4xOlgKWee9gQIhAi2uCBXtO0nE9wPJec9awO5qhWWyFEXMpRaUeDdw8OLSrkgsg7PDmcdf3A7zlQ/bBAOSyeiJdbFPtMKnDBIj4nllZnc3uYe4cgvX7K1Ore/ZLe5ph1G+zn72kmeHfKeMhIBtMZmRe/4QNQQFZ9dSD6wam+OJWBbhVT5V5hQi2BOr0yqyOyk4Yp9OdHMeaEgl9a3Dt5jAKaMJgzF+pwSsGdxyO/oGpY8Vg5S4DrbW31buLLV3K8ggFbMIhPkjrO74pRcr/hMb/rfgMDNGPGdpkaHoXuwzhhbXPcDpPZnbqStg2oKvKFCCJL2YQ02R95GfWdcUbWyho2f1L/8Z74i5LJQLQT39yMUUpqHv/S/5CFaM5U68Yaol0x/tzoEBykSgHOgmIOoYKujebBh5pSn0ovmQpKgAJ2MhDHvad7Hp9VmhJtkK4="}, "marion": {"n": "Marion", "r": "Je suis la plus petite des grandes personnes de ce soir. Deux de mes enfants m'appellent parfois, pour me taquiner, comme un apéritif jaune et amer. Et les petits jeux, j'adore ça ! Qui suis-je ?", "s": "8NIJGGUEgeg+0Rs+vn4psg==", "iv": "lJ3xjMxov28uOOe4", "c": "rp5/iStPoFbnY1rHc8QuErNkquyThf47ywFmRfVYpioDux4EKF+PWzMo4drnHWklMsWGJlzL5RA+Qo8eBUIRVQWEBBp6r09FNDvn54BF0wvyXTCcdhxDLizMXCasbW7hLDqcYFjTTyS/jFsde4uj6oM9hDkLMwvNctuG7XZO0OfxauQCrDfoeCKal7L+LBoedVrmi2V1WrgdH4mxdXWsQH3AoB2epiwEBbenf65xW2cBXLOmf1hRUR1tOxYuXdBL9enj6blSkfaZnzgwxNugphAqZGwO+0FKSOcJZOBPi7spQHoIH9a3uwKrDXORySkGXk62t02l76BGxkMEFJONUFz4JX+mYvsOIfyZaOATJxOhPD1bGjOk2OlSq0+wcAexzvlH/y2aYigyIg3zfsmbgWKHphN7vxuaVBA9LVNsLX7JA1c7vXOL8pG5Fk4AW7UEqAIxC5gprHDMRA8="}}};
 const $=id=>document.getElementById(id);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const norm=s=>s.trim().toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
 const DUR=120000,SEG=20;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let n=null,P=null,end=0,tick=null,active=false,typing=null,ac=null;
+let n=null,P=null,end=0,tick=null,active=false,typing=null,ac=null,lastS=0;
 
 $('segs').innerHTML='<i></i>'.repeat(SEG);
 if(!still)$('snow').innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}vw;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;width:${Math.random()<.5?4:6}px;height:${Math.random()<.5?4:6}px"></i>`).join('');
 
-function beep(notes,type){
-  try{
-    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
-    let t=ac.currentTime;
-    for(const [f,d] of notes){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d);t+=d*.9}
-  }catch(_){}
+const hz=m=>440*2**((m-69)/12);
+function ctx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(_){return null}}
+function tone(f,t,d,type,vol,to,vib){
+  const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';
+  o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=vib;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d)}
+  g.gain.setValueAtTime(vol||.05,t);g.gain.setValueAtTime(vol||.05,t+d*.7);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
 }
-const sOk=()=>beep([[523,.1],[659,.1],[784,.1],[1047,.3]]);
-const sNo=()=>beep([[180,.18],[140,.25]],'sawtooth');
-const sOpen=()=>beep([[392,.08],[523,.08],[659,.14]]);
-const sOver=()=>beep([[392,.18],[330,.18],[262,.18],[196,.4]]);
-
+function seq(notes,type,vol,off){if(!ctx())return 0;let t=ac.currentTime+(off||0);for(const [m,d] of notes){if(m)tone(hz(m),t,d*.92,type,vol);t+=d}return t-ac.currentTime}
+const buzz=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(_){}};
+const sClick=()=>seq([[84,.05]],'square',.04);
+const sOpen=()=>{seq([[60,.06],[64,.06],[67,.06],[72,.06],[76,.06],[79,.06],[84,.2]],'square',.05);seq([[48,.42]],'triangle',.12)};
+const sNo=()=>{if(!ctx())return;const t=ac.currentTime;tone(196,t,.18,'sawtooth',.06,150);tone(147,t+.2,.35,'sawtooth',.06,90);buzz([80,60,80])};
+const sTick=()=>{if(ctx())tone(1568,ac.currentTime,.05,'square',.035)};
+function sCoin(off){if(!ctx())return;const t=ac.currentTime+off;tone(hz(83),t,.07,'square',.04);tone(hz(88),t+.07,.22,'square',.04)}
+function sWin(){
+  if(!ctx())return;
+  const lead=[[67,.09],[72,.09],[76,.09],[79,.09],[84,.09],[88,.09],[91,.36],[88,.36],[0,.12],
+    [80,.09],[84,.09],[87,.09],[92,.36],[87,.36],[0,.12],
+    [82,.09],[86,.09],[89,.09],[94,.36],[94,.12],[94,.12],[94,.12],[96,.9]];
+  const bass=[[48,.54],[55,.36],[52,.36],[0,.12],[44,.27],[51,.36],[48,.36],[0,.12],[46,.27],[53,.36],[50,.36],[48,.9]];
+  const harm=[[0,.54],[79,.36],[76,.36],[0,.12],[0,.27],[80,.36],[75,.36],[0,.12],[0,.27],[82,.36],[82,.12],[82,.12],[82,.12],[84,.9]];
+  const d=seq(lead,'square',.05);seq(bass,'triangle',.14);seq(harm,'square',.025);
+  for(let i=0;i<4;i++)tone(hz(96),ac.currentTime+d-.9+i*.06,.05,'triangle',.03);
+  for(let i=0;i<10;i++)sCoin(d+.15+i*.13);
+  seq([[76,.07],[79,.07],[88,.07],[84,.07],[86,.07],[91,.2]],'square',.05,d+1.6);
+  buzz([120,60,120,60,300]);
+}
+function sOver(){
+  if(!ctx())return;const t=ac.currentTime;
+  [[67,.0],[66,.38],[65,.76]].forEach(([m,o])=>tone(hz(m),t+o,.34,'sawtooth',.06));
+  tone(hz(64),t+1.14,1.5,'sawtooth',.06,hz(57),9);
+  seq([[43,.38],[42,.38],[41,.38],[40,1.5]],'triangle',.16);
+  seq([[0,2.8],[55,.18],[52,.18],[48,.18],[43,.6]],'square',.04);
+  buzz([400,100,400,100,800]);
+}
 function show(v){
   for(const s of document.querySelectorAll('[data-v]'))s.hidden=s.dataset.v!==v;
   $('lock').classList.toggle('open',v==='win');
   $('lock').style.display=v==='play'?'none':'block';
 }
 function route(){
-  const m=location.hash.match(/^#enigme-(\d+)$/);
-  n=m&&D.items[m[1]]?m[1]:null;
+  const k=location.hash.slice(1).toLowerCase();
+  n=D.kids[k]?k:null;
   stop();
-  $('lvl').textContent=n?String(n).padStart(2,'0'):'--';
+  $('lvl').textContent=n?D.kids[n].n.toUpperCase():'???';
   $('coins').textContent='00';
   if(!n)return show('none');
+  $('pname').textContent=D.kids[n].n;$('who').textContent=D.kids[n].r;
   $('code').value='';$('ecode').textContent='';
   show('lock');
 }
 async function decrypt(code){
-  const it=D.items[n],enc=new TextEncoder();
+  const it=D.kids[n],enc=new TextEncoder();
   const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(it.s),iterations:D.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(it.iv)},key,b64(it.c));
@@ -198,6 +227,7 @@ function draw(){
   const on=Math.ceil(left/DUR*SEG);
   [...$('segs').children].forEach((el,i)=>el.classList.toggle('off',i>=on));
   $('segs').classList.toggle('hot',left<30000);
+  if(s<=10&&s>0&&s!==lastS)sTick();lastS=s;
   if(left<=0)fail('Temps écoulé ! Le chrono a gagné cette manche.');
 }
 function type(el,txt){
@@ -208,7 +238,7 @@ function type(el,txt){
 $('fcode').addEventListener('submit',async e=>{
   e.preventDefault();
   const b=$('bcode');b.disabled=true;b.textContent='CHARGEMENT…';$('ecode').textContent='';
-  beep([[660,.05]]);
+  ctx();sClick();
   try{
     P=await decrypt(norm($('code').value));
     sOpen();
@@ -227,13 +257,13 @@ $('fans').addEventListener('submit',e=>{
   e.preventDefault();
   if(!active||!P)return;
   const v=$('ans').value.replace(/\D/g,'');
-  if(v===P.a){const a=P.a;stop();$('good').textContent=a;show('win');sOk();coins();}
+  if(v===P.a){const a=P.a,c=P.k;stop();$('good').textContent=a;$('cache').textContent=c;show('win');sWin();coins();}
   else{sNo();$('eans').textContent='✖ Raté ! Réessaie.';$('ans').select();}
 });
 $('again').addEventListener('click',route);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active)fail('Tu as quitté la page pendant l\'énigme. Pas de triche sur Internet !');});
 function coins(){
-  let k=0;const c=setInterval(()=>{k+=2;$('coins').textContent=String(Math.min(k,50)).padStart(2,'0');if(k>=50)clearInterval(c)},40);
+  let k=0;const c=setInterval(()=>{k+=1;$('coins').textContent=String(Math.min(k,50)).padStart(2,'0');if(k>=50)clearInterval(c)},60);
   if(still)return;
   for(let i=0;i<50;i++){
     const d=document.createElement('i');d.className='drop';
